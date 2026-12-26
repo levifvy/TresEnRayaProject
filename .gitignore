@@ -27,3 +27,10 @@ bin/
 
 ### Mac OS ###
 .DS_Store
+
+### Project runtime & build ###
+config
+savedgames/
+*.class
+build/
+.vercel

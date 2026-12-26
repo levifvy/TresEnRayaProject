@@ -1,0 +1,175 @@
+<!DOCTYPE html>
+<html lang="ca">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Tres en Ratlla — 3x3 a 10x10 amb IA i partides guardades</title>
+    <meta name="description" content="Juga al Tres en Ratlla (Tic-Tac-Toe) en línia de 3x3 a 10x10. Dos jugadors o contra IA (fàcil i difícil amb Minimax imbatible en 3x3). Compatible amb fitxers .txt de la versió Java.">
+    <link rel="icon" type="image/svg+xml" href="./favicon.svg">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,600;9..144,700&family=JetBrains+Mono:wght@500;600&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="./styles.css">
+</head>
+<body>
+    <div class="page-shell">
+        <header class="site-header">
+            <div class="brand-block">
+                <h1 id="app-title">Tres en Ratlla</h1>
+                <p id="app-subtitle" class="subtitle">De 3×3 a 10×10 · PvP o IA · Compatible amb Java (.txt)</p>
+            </div>
+            <div class="lang-switch" role="group" aria-label="Idioma">
+                <button type="button" id="lang-ca" class="lang-btn is-active" aria-pressed="true">CA</button>
+                <button type="button" id="lang-es" class="lang-btn" aria-pressed="false">ES</button>
+            </div>
+        </header>
+
+        <main class="game-layout">
+            <section class="scoreboard" aria-label="Marcador de la sessió">
+                <article class="score-card score-card--x" id="score-card-j1">
+                    <span class="score-label" id="label-j1">Jugador 1 (X)</span>
+                    <span class="score-value" id="score-j1">0</span>
+                </article>
+                <article class="score-card score-card--draw" id="score-card-draws">
+                    <span class="score-label" id="label-draws">Empats</span>
+                    <span class="score-value" id="score-draws">0</span>
+                </article>
+                <article class="score-card score-card--o" id="score-card-j2">
+                    <span class="score-label" id="label-j2">Jugador 2 (O)</span>
+                    <span class="score-value" id="score-j2">0</span>
+                </article>
+            </section>
+
+            <section class="board-stage" aria-live="polite">
+                <div class="stage-meta">
+                    <p id="turn-banner" class="turn-banner">Torn del jugador 1 (X)</p>
+                    <p id="game-meta" class="game-meta">3×3 · PvP</p>
+                </div>
+
+                <div class="result-banner" id="result-banner" hidden>
+                    <p id="result-message" class="result-message"></p>
+                    <div class="result-actions">
+                        <button type="button" id="btn-rematch" class="btn btn--primary">Tornar a jugar</button>
+                        <button type="button" id="btn-delete-loaded" class="btn btn--danger-outline" hidden>Eliminar guardada</button>
+                    </div>
+                </div>
+
+                <div class="board-scroll">
+                    <div id="board-frame" class="board-frame">
+                        <div id="game-board" class="game-board" role="grid" aria-label="Taulell de joc"></div>
+                    </div>
+                </div>
+            </section>
+
+            <section class="action-bar" aria-label="Accions del joc">
+                <button type="button" id="btn-new-game" class="btn btn--primary">Nova partida</button>
+                <button type="button" id="btn-save-game" class="btn btn--secondary">Guardar</button>
+                <button type="button" id="btn-export-txt" class="btn btn--secondary">Descarregar .txt</button>
+                <button type="button" id="btn-open-saves" class="btn btn--secondary">
+                    <span id="label-open-saves">Partides guardades</span>
+                    <span id="saves-count-badge" class="count-badge" hidden>0</span>
+                </button>
+                <button type="button" id="btn-open-config" class="btn btn--secondary">Configuració</button>
+            </section>
+        </main>
+
+        <footer class="site-footer">
+            <p id="footer-note">Tres en Ratlla · Versió web estàtica interoperable amb els fitxers .txt del projecte Java 21.</p>
+        </footer>
+    </div>
+
+    <dialog id="config-dialog" class="modal" aria-labelledby="config-title">
+        <form id="config-form" class="modal-card" method="dialog">
+            <div class="modal-header">
+                <h2 id="config-title">Configuració</h2>
+                <button type="button" id="btn-close-config" class="icon-close" aria-label="Tancar">×</button>
+            </div>
+
+            <div class="modal-body">
+                <div class="field-group">
+                    <div class="field-header">
+                        <label for="board-size-input" id="label-board-size">Mida del taulell</label>
+                        <span id="board-size-value" class="mono-badge">3×3</span>
+                    </div>
+                    <input type="range" id="board-size-input" min="3" max="10" step="1" value="3">
+                    <div class="range-ticks" aria-hidden="true">
+                        <span>3</span><span>4</span><span>5</span><span>6</span><span>7</span><span>8</span><span>9</span><span>10</span>
+                    </div>
+                </div>
+
+                <fieldset class="field-group">
+                    <legend id="label-game-mode">Mode de joc</legend>
+                    <label class="mode-option">
+                        <input type="radio" name="modeJoc" id="mode-pvp" value="PVP" checked>
+                        <span class="mode-text">
+                            <strong id="mode-pvp-title">2 Jugadors (Humà vs Humà)</strong>
+                            <small id="mode-pvp-desc">Torns alterns al mateix dispositiu.</small>
+                        </span>
+                    </label>
+                    <label class="mode-option">
+                        <input type="radio" name="modeJoc" id="mode-pvc-facil" value="PVC_FACIL">
+                        <span class="mode-text">
+                            <strong id="mode-pvc-facil-title">1 Jugador vs IA (Fàcil)</strong>
+                            <small id="mode-pvc-facil-desc">La màquina (O) tria caselles lliures aleatòries.</small>
+                        </span>
+                    </label>
+                    <label class="mode-option">
+                        <input type="radio" name="modeJoc" id="mode-pvc-dificil" value="PVC_DIFICIL">
+                        <span class="mode-text">
+                            <strong id="mode-pvc-dificil-title">1 Jugador vs IA (Difícil)</strong>
+                            <small id="mode-pvc-dificil-desc">Minimax imbatible en 3×3 i heurística en 4×4–10×10.</small>
+                        </span>
+                    </label>
+                </fieldset>
+            </div>
+
+            <div class="modal-footer">
+                <button type="button" id="btn-reset-config" class="btn btn--ghost">Restaurar predeterminats</button>
+                <div class="modal-footer-right">
+                    <button type="button" id="btn-cancel-config" class="btn btn--secondary">Cancel·lar</button>
+                    <button type="submit" id="btn-save-config" class="btn btn--primary">Aplicar i nova partida</button>
+                </div>
+            </div>
+        </form>
+    </dialog>
+
+    <dialog id="saves-dialog" class="modal modal--wide" aria-labelledby="saves-title">
+        <div class="modal-card">
+            <div class="modal-header">
+                <h2 id="saves-title">Partides guardades</h2>
+                <button type="button" id="btn-close-saves" class="icon-close" aria-label="Tancar">×</button>
+            </div>
+
+            <div class="modal-body">
+                <div class="saves-toolbar">
+                    <input type="file" id="input-import-txt" accept=".txt,text/plain" hidden>
+                    <button type="button" id="btn-import-txt" class="btn btn--secondary">Importar .txt</button>
+                    <button type="button" id="btn-delete-all-saves" class="btn btn--danger-outline">Eliminar totes</button>
+                </div>
+
+                <p id="saves-empty" class="empty-state">No hi ha partides guardades.</p>
+                <ul id="saves-list" class="saves-list" aria-label="Llista de partides guardades"></ul>
+            </div>
+        </div>
+    </dialog>
+
+    <dialog id="confirm-dialog" class="modal modal--compact" aria-labelledby="confirm-title">
+        <div class="modal-card">
+            <div class="modal-header">
+                <h2 id="confirm-title">Confirmació</h2>
+            </div>
+            <div class="modal-body">
+                <p id="confirm-message" class="confirm-message"></p>
+            </div>
+            <div class="modal-footer modal-footer--end">
+                <button type="button" id="btn-confirm-cancel" class="btn btn--secondary">Cancel·lar</button>
+                <button type="button" id="btn-confirm-accept" class="btn btn--danger">Confirmar</button>
+            </div>
+        </div>
+    </dialog>
+
+    <div id="toast-container" class="toast-container" aria-live="assertive" aria-atomic="true"></div>
+
+    <script type="module" src="./app.js"></script>
+</body>
+</html>
