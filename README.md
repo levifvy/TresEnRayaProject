@@ -6,7 +6,7 @@ La interfaz de consola está en **catalán**.
 
 ## Arquitectura
 
-El proyecto sigue una arquitectura separada de tipo **MVC / Arquitectura TUI** dentro de `src/` (paquete por defecto, compatible con el módulo de IntelliJ IDEA `TresEnRayaArquitecturaTui.iml`):
+El proyecto sigue una arquitectura separada de tipo **MVC / Arquitectura TUI** dentro de `src/` (paquete por defecto, compatible con IntelliJ IDEA y compilación directa con `javac`; los archivos locales del IDE como `.idea/` y `*.iml` están excluidos en `.gitignore`):
 
 - **`src/Joc.java`** (Modelo): lógica del tablero, validación de jugadas, detección de línea ganadora (`3` en raya en cualquier dirección en `O(1)`), detección de empate, marcador de sesión, IA (`PVC_FACIL` y `PVC_DIFICIL` con Minimax + poda Alfa-Beta en `3x3` y heurística en tableros `4x4`–`10x10`) y persistencia segura con `java.nio.file` en UTF-8. No accede a consola.
 - **`src/TUI.java`** (Vista): renderizado ASCII alineado con índices de fila/columna, resaltado de la línea ganadora (`*X*` / `*O*`), menús interactivos y lectura segura basada en `nextLine()` con manejo de errores y EOF.
@@ -110,3 +110,8 @@ El despliegue estático utiliza `vercel.json` en la raíz del repositorio (`outp
 npx vercel --prod
 ```
 O conectando el repositorio de GitHub desde el panel de Vercel (detecta `vercel.json` automáticamente sin necesidad de `buildCommand`).
+
+## Seguridad y CI
+
+- Consulta [SECURITY.md](SECURITY.md) para ver los controles de seguridad implementados (validación de archivos, límite de 64 KB, cabeceras HTTP/CSP en `vercel.json`, `.gitignore` endurecido y política de reporte responsable).
+- El workflow [`.github/workflows/ci.yml`](.github/workflows/ci.yml) compila y ejecuta automáticamente las suites de tests de Java y JavaScript con permisos mínimos (`contents: read`).

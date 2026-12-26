@@ -1,19 +1,19 @@
-### IntelliJ IDEA ###
+### IntelliJ IDEA / JetBrains ###
+.idea/
+*.iml
+*.iws
+*.ipr
 out/
-!**/src/main/**/out/
-!**/src/test/**/out/
 
 ### Eclipse ###
 .apt_generated
 .classpath
 .factorypath
 .project
-.settings
+.settings/
 .springBeans
 .sts4-cache
 bin/
-!**/src/main/**/bin/
-!**/src/test/**/bin/
 
 ### NetBeans ###
 /nbproject/private/
@@ -22,15 +22,53 @@ bin/
 /nbdist/
 /.nb-gradle/
 
-### VS Code ###
+### VS Code / Editors ###
 .vscode/
+*.swp
+*.swo
+*~
 
-### Mac OS ###
+### Secrets, Credentials & Environment ###
+.env
+.env.*
+!.env.example
+*.pem
+*.key
+*.p12
+*.pfx
+*.jks
+*.keystore
+*.crt
+service-account*.json
+secrets/
+
+### Java / JVM ###
+*.class
+*.jar
+*.war
+*.ear
+*.nar
+hs_err_pid*
+replay_pid*
+build/
+target/
+
+### Node / Web / Vercel ###
+node_modules/
+.vercel
+npm-debug.log*
+yarn-debug.log*
+pnpm-debug.log*
+coverage/
+
+### OS & Logs ###
 .DS_Store
+._*
+Thumbs.db
+Desktop.ini
+*.log
+logs/
 
-### Project runtime & build ###
+### Project runtime data ###
 config
 savedgames/
-*.class
-build/
-.vercel

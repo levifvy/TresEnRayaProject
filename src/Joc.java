@@ -22,6 +22,7 @@ public class Joc {
     public static final int LONGITUD_VICTORIA = 3;
     public static final String FITXER_CONFIG_PREDETERMINAT = "config";
     public static final String DIRECTORI_PARTIDES_PREDETERMINAT = "savedgames";
+    public static final long MAX_MIDA_FITXER_BYTES = 64L * 1024;
 
     private static final DateTimeFormatter FORMAT_DATA_FITXER = DateTimeFormatter.ofPattern("yyyyMMdd_HHmmss");
     private static final String PREFIX_MODE = "MODE:";
@@ -556,6 +557,9 @@ public class Joc {
         if (!Files.exists(fitxerConfig)) {
             return;
         }
+        if (Files.size(fitxerConfig) > MAX_MIDA_FITXER_BYTES) {
+            throw new IOException("El fitxer supera la mida màxima permesa (64 KB).");
+        }
 
         String contingut = Files.readString(fitxerConfig, StandardCharsets.UTF_8).trim();
         if (contingut.isEmpty()) {
@@ -683,6 +687,9 @@ public class Joc {
         Path fitxer = resoldreFitxerPartida(nomPartida);
         if (!Files.isRegularFile(fitxer)) {
             throw new IOException("No existeix la partida guardada: " + nomPartida);
+        }
+        if (Files.size(fitxer) > MAX_MIDA_FITXER_BYTES) {
+            throw new IOException("El fitxer supera la mida màxima permesa (64 KB).");
         }
 
         List<String> lines = new ArrayList<>(Files.readAllLines(fitxer, StandardCharsets.UTF_8));

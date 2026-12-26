@@ -17,6 +17,7 @@ public class JocTest {
         r.test("Joc: col·lisió de noms en guardar dues partides seguides", JocTest::testColisioNomsGuardar);
         r.test("Joc: protecció contra path traversal", JocTest::testPathTraversal);
         r.test("Joc: càrrega de fitxers corruptes no altera estat actual", JocTest::testFitxersCorruptes);
+        r.test("Joc: rebuig de fitxers que superen la mida màxima (64 KB)", JocTest::testLimitMidaFitxers);
         r.test("Joc: configuració (nou format, antic, corrupte i restauració)", JocTest::testConfiguracio);
         r.test("Joc: eliminació individual i massiva de partides", JocTest::testEliminacioPartides);
         r.test("Joc: còpies defensives de taulell i línia guanyadora", JocTest::testCopiesDefensives);
@@ -285,6 +286,31 @@ public class JocTest {
             TestRunner.assertEquals(4, joc.getMidaTaulellActual(), "L'estat actual no es modifica en error");
             TestRunner.assertEquals(2, joc.getTorn(), "El torn actual no es modifica en error");
             TestRunner.assertEquals('X', joc.getTaulell()[2][2], "El taulell actual no es modifica en error");
+        });
+    }
+
+    private static void testLimitMidaFitxers() throws Exception {
+        TestRunner.withTempDir(dir -> {
+            Path config = dir.resolve("config");
+            Path saved = dir.resolve("savedgames");
+            Files.createDirectories(saved);
+
+            String contingutMassaGran = "1\n" + "X".repeat((int) Joc.MAX_MIDA_FITXER_BYTES + 10);
+            Files.writeString(config, contingutMassaGran, StandardCharsets.UTF_8);
+            Files.writeString(saved.resolve("gran.txt"), contingutMassaGran, StandardCharsets.UTF_8);
+
+            Joc joc = new Joc(config, saved);
+            joc.novaPartida(4);
+            joc.jugar(1, 1);
+
+            TestRunner.assertThrows(IOException.class, joc::carregarConfiguracio,
+                    "Ha de rebutjar configuració major de 64 KB");
+            TestRunner.assertEquals(3, joc.getMidaTaulell(), "Configuració prèvia preservada");
+
+            TestRunner.assertThrows(IOException.class, () -> joc.carregarPartida("gran.txt"),
+                    "Ha de rebutjar partida major de 64 KB");
+            TestRunner.assertEquals(4, joc.getMidaTaulellActual(), "Partida actual preservada");
+            TestRunner.assertEquals('X', joc.getTaulell()[1][1], "Taulell actual preservat");
         });
     }
 

@@ -1,0 +1,46 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+
+permissions:
+  contents: read
+
+jobs:
+  java-tests:
+    name: Java 21 Build & Tests
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Setup JDK 21
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '21'
+
+      - name: Compile with strict lints and run tests
+        run: |
+          mkdir -p build/classes build/test-classes
+          javac -Xlint:all -Werror -d build/classes src/*.java
+          javac -Xlint:all -Werror -cp build/classes -d build/test-classes test/*.java
+          java -ea -cp build/classes:build/test-classes TestRunner
+
+  web-tests:
+    name: Web Engine Tests (Node 22)
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Setup Node.js 22
+        uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+
+      - name: Run web tests
+        run: node --test test/web-game.test.mjs

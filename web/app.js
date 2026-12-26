@@ -17,6 +17,7 @@ const STORAGE_CONFIG_KEY = 'tresenraya_config_v1';
 const STORAGE_SAVES_KEY = 'tresenraya_saves_v1';
 const STORAGE_LANG_KEY = 'tresenraya_lang_v1';
 const AI_DELAY_MS = 280;
+const MAX_IMPORT_BYTES = 64 * 1024;
 
 const TEXTS = {
     ca: {
@@ -91,6 +92,7 @@ const TEXTS = {
         toastCellOccupied: 'Aquesta casella ja està ocupada.',
         toastCannotSaveFinished: 'No es pot guardar una partida acabada.',
         toastImportError: (msg) => `No s'ha pogut importar: ${msg}`,
+        toastFileTooLarge: 'El fitxer supera la mida màxima permesa (64 KB).',
         toastSaveError: 'No s\'ha pogut accedir a l\'emmagatzematge del navegador.',
         confirmDeleteOne: (name) => `Segur que vols eliminar la partida "${name}"?`,
         confirmDeleteAll: (n) => `Segur que vols eliminar totes les partides guardades (${n})?`,
@@ -169,6 +171,7 @@ const TEXTS = {
         toastCellOccupied: 'Esta casilla ya está ocupada.',
         toastCannotSaveFinished: 'No se puede guardar una partida terminada.',
         toastImportError: (msg) => `No se pudo importar: ${msg}`,
+        toastFileTooLarge: 'El archivo supera el tamaño máximo permitido (64 KB).',
         toastSaveError: 'No se pudo acceder al almacenamiento del navegador.',
         confirmDeleteOne: (name) => `¿Seguro que quieres eliminar la partida "${name}"?`,
         confirmDeleteAll: (n) => `¿Seguro que quieres eliminar todas las partidas guardadas (${n})?`,
@@ -519,7 +522,7 @@ function renderAll() {
     el.boardFrame.dataset.size = String(mida);
     el.boardFrame.style.setProperty('--board-size', String(mida));
     el.gameBoard.setAttribute('aria-label', tr.boardAria(mida));
-    el.gameBoard.innerHTML = '';
+    el.gameBoard.replaceChildren();
 
     if (taulell !== null) {
         const corner = document.createElement('span');
@@ -700,7 +703,7 @@ function createMiniBoard(taulell, mida) {
 function renderSavesList() {
     const tr = t();
     const saves = loadSaves().sort((a, b) => b.name.localeCompare(a.name));
-    el.savesList.innerHTML = '';
+    el.savesList.replaceChildren();
     el.savesEmpty.hidden = saves.length > 0;
     el.btnDeleteAllSaves.disabled = saves.length === 0;
 
@@ -798,10 +801,25 @@ function renderSavesList() {
     }
 }
 
+function sanitizarNomFitxer(nomOriginal) {
+    if (typeof nomOriginal !== 'string') return null;
+    const base = nomOriginal.split(/[/\\]/).pop() || '';
+    const net = base.replace(/[^A-Za-z0-9._-]/g, '_').replace(/^\.+/, '');
+    if (!net) return null;
+    const ambExt = net.toLowerCase().endsWith('.txt') ? net : `${net}.txt`;
+    if (ambExt.length <= 64) {
+        return ambExt;
+    }
+    return `${ambExt.slice(0, 60)}.txt`;
+}
+
 async function handleImportTxtFile(file) {
     if (!file) return;
     const tr = t();
     try {
+        if (file.size > MAX_IMPORT_BYTES) {
+            throw new Error(tr.toastFileTooLarge);
+        }
         const text = await file.text();
         clearAiTimer();
         lastPlacedKey = null;
@@ -810,8 +828,9 @@ async function handleImportTxtFile(file) {
 
         const saves = loadSaves();
         const existingNames = saves.map((s) => s.name);
-        const safeName = file.name && file.name.endsWith('.txt') && !existingNames.includes(file.name)
-            ? file.name
+        const nomSanititzat = sanitizarNomFitxer(file.name);
+        const safeName = nomSanititzat && !existingNames.includes(nomSanititzat)
+            ? nomSanititzat
             : generarNomFitxer(existingNames);
 
         saves.unshift({ name: safeName, content: text, savedAt: Date.now() });
