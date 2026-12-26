@@ -1,8 +1,10 @@
 # Tres en Ratlla (TresEnRayaProject)
 
-Aplicación de consola (**TUI**) en Java para jugar al **Tres en Ratlla** (Tic-Tac-Toe) sobre tableros configurables de `3x3` a `10x10`, con soporte para 2 jugadores locales o contra la IA (niveles fácil y difícil), guardado/carga/eliminación de partidas y configuración persistente.
+[![CI](https://github.com/levifvy/TresEnRayaProject/actions/workflows/ci.yml/badge.svg)](https://github.com/levifvy/TresEnRayaProject/actions/workflows/ci.yml)
 
-La interfaz de consola está en **catalán**.
+> **Demo en vivo (Vercel):** [https://tres-en-raya-project.vercel.app](https://tres-en-raya-project.vercel.app)
+
+Juego de **Tres en Ratlla** (Tic-Tac-Toe) disponible tanto en **versión web responsiva** (desplegada gratis en Vercel, con selector `CA | ES`) como en **aplicación de consola Java 21 (TUI)** (interfaz en catalán). Ambas versiones comparten tableros configurables de `3x3` a `10x10`, 2 jugadores locales o IA (fácil y difícil con Minimax imbatible en `3x3`) y son interoperables mediante archivos de guardado `.txt`.
 
 ## Arquitectura
 
@@ -91,7 +93,7 @@ Además de la aplicación de consola Java 21, el proyecto incluye una **versión
 - **`web/game.js`**: motor de juego puro (ES Module compatible con navegador y Node.js) con paridad funcional respecto a `src/Joc.java`, IA fácil y difícil (Minimax imbatible en `3x3` y heurística en `4x4`–`10x10`).
 - **`web/app.js`**: integración con el DOM, `localStorage`, exportación e importación de partidas `.txt` 100% interoperables con la versión Java.
 - **`web/favicon.svg`**: icono SVG del sitio.
-- **`vercel.json`**: configura `outputDirectory: "web"` y `cleanUrls: true`.
+- **`vercel.json`**: configura `outputDirectory: "web"`, `cleanUrls: true` y cabeceras de seguridad HTTP (`Content-Security-Policy`, `X-Content-Type-Options`, `X-Frame-Options`, `Referrer-Policy`, `Permissions-Policy` y `Cross-Origin-Opener-Policy`).
 
 ### Probar la versión web en local
 ```bash
@@ -105,6 +107,8 @@ node --test test/web-game.test.mjs
 ```
 
 ### Despliegue en Vercel
+- **URL de producción:** [https://tres-en-raya-project.vercel.app](https://tres-en-raya-project.vercel.app)
+
 El despliegue estático utiliza `vercel.json` en la raíz del repositorio (`outputDirectory: "web"`). Con la cuenta gratuita de Vercel (plan Hobby):
 ```bash
 npx vercel --prod
