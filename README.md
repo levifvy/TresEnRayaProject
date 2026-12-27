@@ -1,8 +1,10 @@
 # Tres en Ratlla (TresEnRayaProject)
 
 [![CI](https://github.com/levifvy/TresEnRayaProject/actions/workflows/ci.yml/badge.svg)](https://github.com/levifvy/TresEnRayaProject/actions/workflows/ci.yml)
+[![Deploy: Vercel](https://img.shields.io/badge/Deploy-Vercel-000000?logo=vercel&logoColor=white)](https://tres-en-raya-project.vercel.app)
 
-> **Demo en vivo (Vercel):** [https://tres-en-raya-project.vercel.app](https://tres-en-raya-project.vercel.app)
+> [!TIP]
+> **Jugar en vivo (Deploy en Vercel):** [https://tres-en-raya-project.vercel.app](https://tres-en-raya-project.vercel.app)
 
 Juego de **Tres en Ratlla** (Tic-Tac-Toe) disponible tanto en **versión web responsiva** (desplegada gratis en Vercel, con selector `CA | ES`) como en **aplicación de consola Java 21 (TUI)** (interfaz en catalán). Ambas versiones comparten tableros configurables de `3x3` a `10x10`, 2 jugadores locales o IA (fácil y difícil con Minimax imbatible en `3x3`) y son interoperables mediante archivos de guardado `.txt`.
 
